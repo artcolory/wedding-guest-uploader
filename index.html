@@ -16,33 +16,17 @@ body {
   height:100vh;
   margin:0;
 }
-
 .container {
   text-align:center;
   max-width:480px;
   width:90%;
   padding:40px 30px;
 }
-
 h1 {
   font-family:'Playfair Display',serif;
   font-size:2rem;
   margin-bottom:25px;
 }
-
-#preview img, #preview video {
-  max-width:200px;
-  border-radius:12px;
-  margin-top:10px;
-}
-
-#status {
-  margin-top:20px;
-  font-family:'Playfair Display',serif;
-  font-size:1.1rem;
-  font-weight:600;
-}
-
 .cloud-upload {
   width:80px;
   height:80px;
@@ -56,17 +40,9 @@ h1 {
   margin:15px auto;
   transition:0.3s;
 }
-
-.cloud-upload:hover {
-  background:#333;
-}
-
-.cloud-upload svg {
-  width:40px;
-  height:40px;
-  fill:#ccc;
-}
-
+.cloud-upload:hover { background:#333; }
+.cloud-upload svg { width:40px; height:40px; fill:#ccc; }
+#preview img, #preview video { max-width:200px; border-radius:12px; margin-top:10px; }
 button {
   font-size:1rem;
   margin-top:15px;
@@ -78,10 +54,9 @@ button {
   cursor:pointer;
   transition:0.3s;
 }
-
 button:hover { background:#666; }
-
 .hidden { display:none; }
+#status { margin-top:20px; font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:600; }
 </style>
 </head>
 <body>
@@ -104,8 +79,12 @@ button:hover { background:#666; }
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIWQetNX-Fhpr-sG_1hDUFHZo1_6GHYXHK-QZ6Qu21QtUGEtIxV5gyWQP2CYzIBKJKQA/exec";
 
+// Get bride's folder from URL
 const urlParams = new URLSearchParams(window.location.search);
 const brideId = urlParams.get('folder');
+if(!brideId){
+    alert("No folder specified. Guests cannot upload until the link includes ?folder=YOUR_FOLDER_NAME");
+}
 
 const chooseBtn = document.getElementById("chooseBtn");
 const fileInput = document.getElementById("fileInput");
@@ -113,9 +92,9 @@ const uploadBtn = document.getElementById("uploadBtn");
 const preview = document.getElementById("preview");
 const status = document.getElementById("status");
 
-// Select file
-chooseBtn.addEventListener("click",()=>fileInput.click());
-fileInput.addEventListener("change",()=>{
+// Choose file
+chooseBtn.addEventListener("click", ()=> fileInput.click());
+fileInput.addEventListener("change", ()=>{
   const file = fileInput.files[0];
   if(!file){ preview.innerHTML=""; uploadBtn.classList.add("hidden"); return; }
   const url = URL.createObjectURL(file);
@@ -124,7 +103,7 @@ fileInput.addEventListener("change",()=>{
 });
 
 // Upload file
-uploadBtn.addEventListener("click",()=>{
+uploadBtn.addEventListener("click", ()=>{
   const file = fileInput.files[0];
   if(!file){ status.textContent="Please select a file"; return; }
 
@@ -134,14 +113,20 @@ uploadBtn.addEventListener("click",()=>{
   const reader = new FileReader();
   reader.onload = function(e){
     const base64 = e.target.result.split(",")[1];
+
     fetch(SCRIPT_URL, {
       method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({ fileName:file.name, mimeType:file.type, base64File:base64, brideId:brideId })
+      headers: {"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({
+        fileName: file.name,
+        mimeType: file.type,
+        base64File: base64,
+        brideId: brideId
+      })
     })
-    .then(res=>res.json())
-    .then(data=>{
-      if(data.status==="success"){
+    .then(res => res.json())
+    .then(data => {
+      if(data.status === "success"){
         fileInput.value = "";
         preview.innerHTML = "";
         uploadBtn.classList.add("hidden");
